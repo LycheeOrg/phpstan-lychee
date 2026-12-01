@@ -19,7 +19,7 @@ services:
 	-
 		class: Lycheeorg\PHPStan\Rules\DisallowedConstructs\DisallowedBooleanConversionRule
 		tags:
-			- phpstan.rules.rules
+			- phpstan.rules.rule
 
 
 	- # https://github.com/symplify/phpstan-rules/blob/main/docs/rules_overview.md#checkrequiredinterfaceincontractnamespacerule

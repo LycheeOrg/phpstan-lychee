@@ -10,7 +10,11 @@ use PhpParser\Node\Stmt\Class_;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\InClassNode;
 use PHPStan\Rules\Rule;
+use PHPStan\Rules\RuleErrorBuilder;
 
+/**
+ * @implements Rule<InClassNode>
+ */
 final class PrefixAbstractClassRule implements Rule
 {
 	/**
@@ -18,19 +22,11 @@ final class PrefixAbstractClassRule implements Rule
 	 */
 	public const ERROR_MESSAGE = 'Abstract class name "%s" must be prefixed with "Abstract" or "Base"';
 
-	/**
-	 * @return class-string<Node>
-	 */
 	public function getNodeType(): string
 	{
 		return InClassNode::class;
 	}
 
-	/**
-	 * @param InClassNode $node
-	 *
-	 * @return string[]
-	 */
 	public function processNode(Node $node, Scope $scope): array
 	{
 		$classReflection = $node->getClassReflection();
@@ -60,6 +56,8 @@ final class PrefixAbstractClassRule implements Rule
 			return [];
 		}
 
-		return [sprintf(self::ERROR_MESSAGE, $shortClassName)];
+		return [
+			RuleErrorBuilder::message(sprintf(self::ERROR_MESSAGE, $shortClassName))->identifier('class.abstractPrefix')->build(),
+		];
 	}
 }
