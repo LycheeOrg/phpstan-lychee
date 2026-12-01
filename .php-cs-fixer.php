@@ -2,13 +2,16 @@
 
 $finder = array_reduce(
 	[
-		__DIR__ . '/phpstan/'
+		__DIR__ . '/phpstan/',
+		__DIR__ . '/tests/',
 	],
 	function (PhpCsFixer\Finder $finder, $dir) {
 		return $finder->in($dir);
 	},
 	PhpCsFixer\Finder::create()->ignoreUnreadableDirs()
-)->notName('*.blade.php');
+)->notName('*.blade.php')
+	// Rule test fixtures intentionally contain the patterns the rules forbid.
+	->notPath('#(^|/)data/#');
 $rules = [
 	'@Symfony' => true,
 	'align_multiline_comment' => true,

@@ -120,3 +120,26 @@ jobs:
 
       - name: Run PHPStan
         run: vendor/bin/phpstan analyze
+
+  phpunit:
+    name: 1️⃣ PHPUnit - Rules
+    runs-on: ubuntu-latest
+    needs:
+      - kill_previous
+    steps:
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.4
+          coverage: none
+        env:
+          COMPOSER_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+
+      - name: Run PHPUnit
+        run: vendor/bin/phpunit

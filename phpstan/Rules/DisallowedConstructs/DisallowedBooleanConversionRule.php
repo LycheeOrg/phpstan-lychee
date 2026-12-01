@@ -6,6 +6,7 @@ namespace Lycheeorg\PHPStan\Rules\DisallowedConstructs;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Name;
 use PHPStan\Analyser\Scope;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
@@ -22,20 +23,20 @@ class DisallowedBooleanConversionRule implements Rule
 
 	public function processNode(Node $node, Scope $scope): array
 	{
-		if (
-			$node->name->parts !== null
-			&& count($node->name->parts) === 1 && (
-				$node->name->parts[0] === 'boolval'
-				|| $node->name->parts[0] === '\boolval'
-			)
-		) {
-			return [
-				RuleErrorBuilder::message(
-					'Conversion to boolean is forbidden.'
-				)->identifier('casting.bool.forbidden')->build(),
-			];
-		} else {
+		// Dynamic calls such as $callback() have an expression instead of a name.
+		if (!$node->name instanceof Name) {
 			return [];
 		}
+
+		// Covers both `boolval()` and `\boolval()`; function names are case-insensitive.
+		if ($node->name->toLowerString() !== 'boolval') {
+			return [];
+		}
+
+		return [
+			RuleErrorBuilder::message(
+				'Conversion to boolean is forbidden.'
+			)->identifier('casting.bool.forbidden')->build(),
+		];
 	}
 }
