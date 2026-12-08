@@ -5,8 +5,10 @@ on:
   push:
     branches:
       - '**'
+    # Releases are tagged both with and without a "v" prefix (v2.0.2, 2.0.6).
+    # Tagged commits were already tested on their branch, so skip every tag.
     tags-ignore:
-      - 'v*'
+      - '**'
     paths-ignore:
       - '**/*.md'
   pull_request:
